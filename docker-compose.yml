@@ -3,8 +3,8 @@ version: '3.8'
 services:
   backend:
     build:
-      context: ./backend # Build from the backend directory
-      dockerfile: Dockerfile # Use the Dockerfile in that directory
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: familyfood-backend
     ports:
       - "8000:8000" # Host_port:Container_port - Map container port 8000 to host port 8000
@@ -14,22 +14,45 @@ services:
     environment:
       NODE_ENV: development
       PORT: 8000
-      # MONGODB_URI: mongodb://mongodb:27017/familyfood # Uncomment and use this when you add a MongoDB service
-      # JWT_SECRET: your_super_secret_jwt_key # Match your .env
+      MONGODB_URI: mongodb://mongodb:27017/familyfood # UPDATED: Points to MongoDB service
+      JWT_SECRET: your_super_secret_jwt_key
     restart: unless-stopped
-    command: npm start # This will use the nodemon script we defined
-    # depends_on: # Uncomment when you add a MongoDB service
-    #   - mongodb
+    command: npm start
+    depends_on: # NEW: Backend depends on MongoDB
+      - mongodb
 
-  # Uncomment the following section when you are ready to add MongoDB
-  # mongodb:
-  #   image: mongo:latest
-  #   container_name: familyfood-mongodb
-  #   ports:
-  #     - "27017:27017"
-  #   volumes:
-  #     - mongodb_data:/data/db # Persist MongoDB data
+  frontend: # NEW: Frontend service
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: familyfood-frontend
+    ports:
+      - "3000:3000" # Map container port 3000 to host port 3000
+    volumes:
+      # Mount specific directories for hot-reloading source code
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      # Mount package.json and package-lock.json to ensure npm start uses the correct dependencies
+      - ./frontend/package.json:/app/package.json
+      - ./frontend/package-lock.json:/app/package-lock.json
+      # REMOVED: - /app/node_modules # This was overriding the installed node_modules
+    environment:
+      NODE_ENV: development
+      # If you need to pass backend URL to frontend for production builds, do it here
+      # REACT_APP_BACKEND_URL: http://backend:8000
+    restart: unless-stopped
+    command: npm start # Uses react-scripts start for development server
+    depends_on: # NEW: Frontend depends on backend for API calls
+      - backend
 
-# Uncomment the following section when you add MongoDB
-# volumes:
-#   mongodb_data:
+  mongodb: # NEW: MongoDB database service
+    image: mongo:latest
+    container_name: familyfood-mongodb
+    ports:
+      - "27017:27017" # Map MongoDB's default port to host
+    volumes:
+      - mongodb_data:/data/db # Persist MongoDB data
+    restart: unless-stopped
+
+volumes: # NEW: Define named volume for MongoDB data persistence
+  mongodb_data:

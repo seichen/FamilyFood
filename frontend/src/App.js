@@ -4,8 +4,7 @@ function App() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    // Fetch from the backend API, proxied via package.json
-    fetch('/api')
+    fetch('http://backend:8000/api')
       .then(res => res.text())
       .then(data => setMessage(data))
       .catch(err => console.error("Error fetching from backend:", err));
