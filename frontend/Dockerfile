@@ -1,33 +1,15 @@
-# Stage 1: Build the React application
-FROM node:24-alpine AS builder
-
-WORKDIR /app
-
-COPY package*.json ./
-RUN npm install
-
-# Copy all application files first, including public/main/base.html
-COPY . .
-
-# Now, create the public directory and copy base.html to index.html
-# This step must happen AFTER the COPY . . command
-RUN mkdir -p public && cp public/main/base.html public/index.html
-
-RUN npm run build
-
-# Stage 2: Serve the React application
+# Use the official Node.js 24 image for development
 FROM node:24-alpine
 
 WORKDIR /app
 
-# Install 'serve' globally to serve static files
-RUN npm install -g serve
+# Only copy package.json and package-lock.json to set up the environment
+# node_modules will be mounted from the host for development
+COPY package*.json ./
 
-# Copy the built React app from the builder stage
-COPY --from=builder /app/build .
-
-# Expose the port the frontend will run on
+# Expose the port the React development server will run on
 EXPOSE 3000
 
-# Command to serve the React app
-CMD ["serve", "-s", ".", "-l", "3000"]
+# Command to start the React development server
+# This assumes node_modules are available (mounted from host)
+CMD ["npm", "start"]

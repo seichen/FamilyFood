@@ -32,10 +32,8 @@ services:
       # Mount specific directories for hot-reloading source code
       - ./frontend/src:/app/src
       - ./frontend/public:/app/public
-      # Mount package.json and package-lock.json to ensure npm start uses the correct dependencies
-      - ./frontend/package.json:/app/package.json
-      - ./frontend/package-lock.json:/app/package-lock.json
-      # REMOVED: - /app/node_modules # This was overriding the installed node_modules
+      # Explicitly mount node_modules from the host for react-scripts to be found
+      - ./frontend/node_modules:/app/node_modules # NEW: Explicitly mount host's node_modules
     environment:
       NODE_ENV: development
       # If you need to pass backend URL to frontend for production builds, do it here
