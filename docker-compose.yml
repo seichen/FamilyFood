@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend # Build from the backend directory
+      dockerfile: Dockerfile # Use the Dockerfile in that directory
+    container_name: familyfood-backend
+    ports:
+      - "8000:8000" # Host_port:Container_port - Map container port 8000 to host port 8000
+    volumes:
+      - ./backend:/app # Mount your local backend code into the container for auto-reloading
+      - /app/node_modules # Anonymous volume for node_modules to prevent host interference
+    environment:
+      NODE_ENV: development
+      PORT: 8000
+      # MONGODB_URI: mongodb://mongodb:27017/familyfood # Uncomment and use this when you add a MongoDB service
+      # JWT_SECRET: your_super_secret_jwt_key # Match your .env
+    restart: unless-stopped
+    command: npm start # This will use the nodemon script we defined
+    # depends_on: # Uncomment when you add a MongoDB service
+    #   - mongodb
+
+  # Uncomment the following section when you are ready to add MongoDB
+  # mongodb:
+  #   image: mongo:latest
+  #   container_name: familyfood-mongodb
+  #   ports:
+  #     - "27017:27017"
+  #   volumes:
+  #     - mongodb_data:/data/db # Persist MongoDB data
+
+# Uncomment the following section when you add MongoDB
+# volumes:
+#   mongodb_data:
