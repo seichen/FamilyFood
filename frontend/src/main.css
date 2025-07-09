@@ -28,4 +28,69 @@
   .nav-link-active {
     @apply bg-primary text-neutral px-3 py-2 rounded-md text-sm font-medium;
   }
+
+  /* Signup Page Styles */
+  .signup-container {
+    @apply bg-neutral shadow-xl rounded-lg p-8 md:p-12 mx-auto my-8 text-center;
+    max-width: 480px; /* Increased max-width slightly */
+  }
+
+  .signup-container h2 {
+    @apply text-3xl font-bold text-dark-neutral mb-8;
+  }
+
+  .form-group {
+    @apply mb-6 text-left; /* Increased bottom margin */
+  }
+
+  .form-group label {
+    @apply block mb-2 font-semibold text-gray-700; /* Tailwind's gray-700 for labels */
+  }
+
+  .form-group input {
+    @apply w-full p-3 border border-gray-300 rounded-md shadow-sm;
+    @apply focus:ring-primary focus:border-primary focus:ring-2; /* Tailwind focus style */
+    font-size: 1rem; /* Explicit font size */
+  }
+
+  /* Ensure box-sizing for inputs if not globally set by Tailwind's preflight */
+  .form-group input {
+    box-sizing: border-box;
+  }
+
+
+  /* Re-style .btn for consistency or use existing .btn-primary, .btn-secondary */
+  /* Assuming .btn-primary is suitable for the main action button */
+  /* We might need a full-width variant or apply Tailwind's w-full directly in JSX */
+
+  .sso-divider {
+    @apply my-8 text-center relative text-gray-500;
+  }
+
+  .sso-divider span {
+    @apply bg-neutral px-3 relative z-10;
+  }
+
+  .sso-divider::before {
+    content: '';
+    @apply absolute top-1/2 left-0 right-0 border-t border-gray-300 z-0;
+  }
+
+  .google-signup-button-container {
+    @apply flex justify-center mt-6; /* Reduced top margin slightly */
+  }
+  /* The GoogleLogin component from @react-oauth/google is fairly self-contained with styling.
+     Adjust width via its props if necessary.
+     If further customization is needed, you might need to target its inner elements,
+     but this can be brittle. */
+
+  .error-message {
+    @apply bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6 text-left;
+  }
 }
+
+/* Adjust body for centering the form, if not already handled by App layout */
+/* This might be better handled in App.js or a layout component */
+/* body {
+  @apply bg-gray-100 flex justify-center items-center min-h-screen p-4;
+} */

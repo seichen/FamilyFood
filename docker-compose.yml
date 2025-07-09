@@ -11,11 +11,9 @@ services:
     volumes:
       - ./backend:/app # Mount your local backend code into the container for auto-reloading
       - /app/node_modules # Anonymous volume for node_modules to prevent host interference
+      - ./backend/.env:/app/.env
     environment:
       NODE_ENV: development
-      PORT: 8000
-      MONGODB_URI: mongodb://mongodb:27017/familyfood # UPDATED: Points to MongoDB service
-      JWT_SECRET: your_super_secret_jwt_key
     restart: unless-stopped
     command: npm start
     depends_on: # NEW: Backend depends on MongoDB
@@ -32,6 +30,8 @@ services:
       # Mount specific directories for hot-reloading source code
       - ./frontend/src:/app/src
       - ./frontend/public:/app/public
+      # Mount .env file for environment variables
+      - ./frontend/.env:/app/.env
       # Explicitly mount node_modules from the host for react-scripts to be found
       - ./frontend/node_modules:/app/node_modules # NEW: Explicitly mount host's node_modules
     environment:

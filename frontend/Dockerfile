@@ -3,13 +3,14 @@ FROM node:24-alpine
 
 WORKDIR /app
 
-# Only copy package.json and package-lock.json to set up the environment
-# node_modules will be mounted from the host for development
+# Copy package.json and package-lock.json
 COPY package*.json ./
+
+# Install dependencies (this will be overridden by volume mount if host has node_modules)
+RUN npm install
 
 # Expose the port the React development server will run on
 EXPOSE 3000
 
 # Command to start the React development server
-# This assumes node_modules are available (mounted from host)
 CMD ["npm", "start"]
