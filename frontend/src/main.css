@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* This will be the main stylesheet for the website. */
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-neutral font-bold py-2 px-4 rounded hover:bg-opacity-80;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-dark-neutral font-bold py-2 px-4 rounded hover:bg-opacity-80;
+  }
+
+  .btn-accent {
+    @apply bg-accent text-neutral font-bold py-2 px-4 rounded hover:bg-opacity-80;
+  }
+
+  .card {
+    @apply bg-neutral shadow-md rounded-lg p-6;
+  }
+
+  .nav-link {
+    @apply text-dark-neutral hover:text-primary px-3 py-2 rounded-md text-sm font-medium;
+  }
+
+  .nav-link-active {
+    @apply bg-primary text-neutral px-3 py-2 rounded-md text-sm font-medium;
+  }
+}
