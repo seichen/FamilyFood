@@ -67,6 +67,14 @@
     @apply my-8 text-center relative text-gray-500;
   }
 
+  .error-message {
+    @apply text-red-600 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4;
+  }
+
+  .loading-spinner {
+    @apply animate-spin rounded-full h-12 w-12 border-b-2 border-primary;
+  }
+
   .sso-divider span {
     @apply bg-neutral px-3 relative z-10;
   }

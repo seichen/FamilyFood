@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { GoogleLogin, useGoogleLogin } from '@react-oauth/google';
+import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom';
 
 // Basic styling will be added to main.css, this is for structure and logic
 const SignupPage = () => {
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -28,8 +31,8 @@ const SignupPage = () => {
     try {
       const res = await axios.post('/api/auth/signup/email', { name, email, password });
       console.log('Signup successful:', res.data);
-      // TODO: Handle successful signup (e.g., store token, redirect)
-      alert('Signup successful! Check console for token.');
+      // Handle successful signup by storing token and user data
+      login(res.data.user, res.data.token);
     } catch (err) {
       console.error('Signup error:', err.response ? err.response.data : err.message);
       setError(err.response && err.response.data.message ? err.response.data.message : 'Signup failed. Please try again.');
@@ -57,8 +60,8 @@ const SignupPage = () => {
     try {
       const res = await axios.post('/api/auth/signup/google', { idToken: credentialResponse.credential });
       console.log('Google Signup successful:', res.data);
-      // TODO: Handle successful signup (e.g., store token, redirect)
-      alert('Google Signup successful! Check console for token.');
+      // Handle successful signup by storing token and user data
+      login(res.data.user, res.data.token);
     } catch (err) {
       console.error('Google Signup error:', err.response ? err.response.data : err.message);
       setError(err.response && err.response.data.message ? err.response.data.message : 'Google signup failed. Please try again.');
@@ -137,6 +140,14 @@ const SignupPage = () => {
         {/* <button onClick={() => login()} className="btn btn-google" disabled={loading}>
           {loading ? 'Processing...' : 'Sign Up with Google'}
         </button> */}
+      </div>
+      <div className="mt-6 text-center">
+        <p className="text-gray-600">
+          Already have an account?{' '}
+          <Link to="/login" className="text-primary hover:underline">
+            Sign in here
+          </Link>
+        </p>
       </div>
     </div>
   );
