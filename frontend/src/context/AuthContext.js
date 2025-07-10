@@ -32,9 +32,9 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       if (token) {
         try {
-          // You can add an endpoint to verify token validity
-          // For now, we'll just check if token exists
-          setUser({ token }); // You might want to decode JWT or fetch user data
+          // Verify token and get user data
+          const response = await axios.get('/api/auth/me');
+          setUser(response.data.user);
         } catch (error) {
           console.error('Token validation failed:', error);
           logout();
