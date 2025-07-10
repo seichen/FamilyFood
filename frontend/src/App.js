@@ -22,25 +22,25 @@ const Home = () => {
   }, []);
 
   return (
-    <div style={{ fontFamily: 'Arial, sans-serif', textAlign: 'center', marginTop: '50px' }}>
-      <h1>FamilyFood App</h1>
-      <p>Message from Backend: {message}</p>
-      <p>Hello from the Frontend!</p>
-      <nav>
+    <div className="homepage-container">
+      <h1 className="homepage-title">FamilyFood App</h1>
+      <p className="homepage-description">
+        FamilyFood is a web application for managing recipes and kitchen inventory. Easily organize your favorite recipes, track ingredients, and plan your meals efficiently. Perfect for families and food enthusiasts!
+      </p>
+      <nav className="homepage-nav">
         {!isAuthenticated ? (
           <>
-            <Link to="/login" style={{ marginRight: '10px' }}>Sign In</Link>
-            <Link to="/signup" style={{ marginRight: '10px' }}>Sign Up</Link>
+            <Link to="/login" className="homepage-link">Sign In</Link>
+            <Link to="/signup" className="homepage-link">Sign Up</Link>
           </>
         ) : (
           <button 
             onClick={logout} 
-            style={{ marginRight: '10px', padding: '8px 16px', backgroundColor: '#f44336', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+            className="homepage-logout-btn"
           >
             Logout
           </button>
         )}
-        {/* Add other navigation links here */}
       </nav>
     </div>
   );
