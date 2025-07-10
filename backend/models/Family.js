@@ -6,12 +6,18 @@ const FamilySchema = new Schema({
     type: String,
     required: true,
     trim: true,
-    unique: true // Family names should probably be unique
+    unique: false
   },
   creatorId: {
     type: Schema.Types.ObjectId,
     ref: 'User', // Refers to the 'User' collection
     required: true
+  },
+  joinCode: {
+    type: String,
+    required: true,
+    trim: true,
+    unique: true
   },
   recipes: [ // List of recipes associated with this family (references to Recipe collection)
     {
@@ -69,6 +75,26 @@ const FamilySchema = new Schema({
         trim: true
       },
       _id: false // Prevents Mongoose from creating an _id for subdocuments in this array
+    }
+  ],
+  scheduledRecipes: [ // Recipes scheduled for the week (calendar)
+    {
+      recipe: {
+        type: Schema.Types.ObjectId,
+        ref: 'Recipe',
+        required: true
+      },
+      weekday: {
+        type: String,
+        enum: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        required: true
+      },
+      meal: {
+        type: String,
+        enum: ['Breakfast', 'Lunch', 'Dinner', 'Snack'],
+        required: true
+      },
+      _id: false
     }
   ]
 }, {

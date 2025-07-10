@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useFamily } from '../context/FamilyContext';
+import { useAuth } from '../context/AuthContext';
 import './RecipesPage.css';
 
 const RecipesPage = () => {
   const { currentFamily } = useFamily();
+  const { token } = useAuth();
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [newRecipeId, setNewRecipeId] = useState('');
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     if (currentFamily) {
@@ -17,34 +21,43 @@ const RecipesPage = () => {
   const fetchRecipes = async () => {
     try {
       setLoading(true);
-      // This would be replaced with actual API call
-      // const response = await axios.get(`/api/families/${currentFamily._id}/recipes`);
-      // setRecipes(response.data);
-      
-      // Placeholder data for now
-      setRecipes([
-        {
-          _id: '1',
-          name: 'Spaghetti Carbonara',
-          type: 'Dinner',
-          creatorName: 'Mom',
-          ingredients: ['Pasta', 'Eggs', 'Bacon', 'Parmesan'],
-          steps: ['Boil pasta', 'Cook bacon', 'Mix with eggs']
-        },
-        {
-          _id: '2',
-          name: 'Chocolate Chip Cookies',
-          type: 'Dessert',
-          creatorName: 'Dad',
-          ingredients: ['Flour', 'Butter', 'Chocolate chips', 'Sugar'],
-          steps: ['Mix ingredients', 'Bake at 350°F', 'Let cool']
-        }
-      ]);
+      setError('');
+      const response = await fetch(`/api/families/${currentFamily._id}/recipes`, {
+        credentials: 'include',
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      });
+      if (!response.ok) throw new Error('Failed to fetch recipes');
+      const data = await response.json();
+      setRecipes(data);
     } catch (error) {
       setError('Failed to load recipes');
       console.error('Error fetching recipes:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAddRecipe = async (e) => {
+    e.preventDefault();
+    if (!newRecipeId) return;
+    setAdding(true);
+    try {
+      const response = await fetch(`/api/families/${currentFamily._id}/recipes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        credentials: 'include',
+        body: JSON.stringify({ recipeId: newRecipeId })
+      });
+      if (!response.ok) throw new Error('Failed to add recipe');
+      setNewRecipeId('');
+      fetchRecipes();
+    } catch (error) {
+      setError('Failed to add recipe');
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -70,7 +83,16 @@ const RecipesPage = () => {
     <div className="recipes-page">
       <div className="recipes-header">
         <h1>Recipes</h1>
-        <button className="add-recipe-btn">+ Add Recipe</button>
+        <form className="add-recipe-form" onSubmit={handleAddRecipe}>
+          <input
+            type="text"
+            placeholder="Recipe ID to add"
+            value={newRecipeId}
+            onChange={e => setNewRecipeId(e.target.value)}
+            disabled={adding}
+          />
+          <button type="submit" disabled={adding || !newRecipeId}>Add Recipe</button>
+        </form>
       </div>
 
       <div className="recipes-filters">
@@ -96,7 +118,6 @@ const RecipesPage = () => {
             <div className="no-recipes-icon">🍳</div>
             <h3>No recipes yet</h3>
             <p>Start by adding your first recipe!</p>
-            <button className="add-first-recipe-btn">Add Recipe</button>
           </div>
         ) : (
           recipes.map((recipe) => (
@@ -107,16 +128,16 @@ const RecipesPage = () => {
               </div>
               
               <div className="recipe-creator">
-                Created by {recipe.creatorName}
+                Created by {recipe.creatorId?.name || 'Unknown'}
               </div>
               
               <div className="recipe-ingredients">
                 <h4>Ingredients:</h4>
                 <ul>
-                  {recipe.ingredients.slice(0, 3).map((ingredient, index) => (
-                    <li key={index}>{ingredient}</li>
+                  {recipe.ingredients && recipe.ingredients.slice(0, 3).map((ingredient, index) => (
+                    <li key={index}>{ingredient.ingredient?.name || ingredient.ingredient || ingredient}</li>
                   ))}
-                  {recipe.ingredients.length > 3 && (
+                  {recipe.ingredients && recipe.ingredients.length > 3 && (
                     <li>+{recipe.ingredients.length - 3} more</li>
                   )}
                 </ul>

@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useFamily } from '../context/FamilyContext';
+import { useAuth } from '../context/AuthContext';
 import './InventoryPage.css';
 
 const InventoryPage = () => {
   const { currentFamily } = useFamily();
+  const { token } = useAuth();
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [newIngredient, setNewIngredient] = useState({ ingredient: '', amount: '', unit: '' });
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     if (currentFamily) {
@@ -17,42 +21,43 @@ const InventoryPage = () => {
   const fetchInventory = async () => {
     try {
       setLoading(true);
-      // This would be replaced with actual API call
-      // const response = await axios.get(`/api/families/${currentFamily._id}/inventory`);
-      // setInventory(response.data);
-      
-      // Placeholder data for now
-      setInventory([
-        {
-          _id: '1',
-          name: 'Flour',
-          amount: 2.5,
-          unit: 'kg',
-          category: 'Baking',
-          expiryDate: '2024-03-15'
-        },
-        {
-          _id: '2',
-          name: 'Milk',
-          amount: 1,
-          unit: 'L',
-          category: 'Dairy',
-          expiryDate: '2024-01-20'
-        },
-        {
-          _id: '3',
-          name: 'Chicken Breast',
-          amount: 500,
-          unit: 'g',
-          category: 'Meat',
-          expiryDate: '2024-01-18'
-        }
-      ]);
+      setError('');
+      const response = await fetch(`/api/families/${currentFamily._id}/ingredients`, {
+        credentials: 'include',
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      });
+      if (!response.ok) throw new Error('Failed to fetch ingredients');
+      const data = await response.json();
+      setInventory(data);
     } catch (error) {
       setError('Failed to load inventory');
       console.error('Error fetching inventory:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAddIngredient = async (e) => {
+    e.preventDefault();
+    if (!newIngredient.ingredient || !newIngredient.amount || !newIngredient.unit) return;
+    setAdding(true);
+    try {
+      const response = await fetch(`/api/families/${currentFamily._id}/ingredients`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        credentials: 'include',
+        body: JSON.stringify(newIngredient)
+      });
+      if (!response.ok) throw new Error('Failed to add ingredient');
+      setNewIngredient({ ingredient: '', amount: '', unit: '' });
+      fetchInventory();
+    } catch (error) {
+      setError('Failed to add ingredient');
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -78,7 +83,30 @@ const InventoryPage = () => {
     <div className="inventory-page">
       <div className="inventory-header">
         <h1>Inventory</h1>
-        <button className="add-item-btn">+ Add Item</button>
+        <form className="add-item-form" onSubmit={handleAddIngredient}>
+          <input
+            type="text"
+            placeholder="Ingredient ID"
+            value={newIngredient.ingredient}
+            onChange={e => setNewIngredient({ ...newIngredient, ingredient: e.target.value })}
+            disabled={adding}
+          />
+          <input
+            type="number"
+            placeholder="Amount"
+            value={newIngredient.amount}
+            onChange={e => setNewIngredient({ ...newIngredient, amount: e.target.value })}
+            disabled={adding}
+          />
+          <input
+            type="text"
+            placeholder="Unit"
+            value={newIngredient.unit}
+            onChange={e => setNewIngredient({ ...newIngredient, unit: e.target.value })}
+            disabled={adding}
+          />
+          <button type="submit" disabled={adding || !newIngredient.ingredient || !newIngredient.amount || !newIngredient.unit}>Add Ingredient</button>
+        </form>
       </div>
 
       <div className="inventory-filters">
@@ -105,22 +133,18 @@ const InventoryPage = () => {
             <div className="no-inventory-icon">📦</div>
             <h3>No items in inventory</h3>
             <p>Start by adding items to your pantry!</p>
-            <button className="add-first-item-btn">Add Item</button>
           </div>
         ) : (
           inventory.map((item) => (
             <div key={item._id} className="inventory-card">
               <div className="item-header">
-                <h3 className="item-name">{item.name}</h3>
-                <span className="item-category">{item.category}</span>
+                <h3 className="item-name">{item.ingredient?.name || item.name}</h3>
+                <span className="item-category">{item.ingredient?.type || item.category}</span>
               </div>
               
               <div className="item-details">
                 <div className="item-amount">
                   {item.amount} {item.unit}
-                </div>
-                <div className="item-expiry">
-                  Expires: {new Date(item.expiryDate).toLocaleDateString()}
                 </div>
               </div>
               

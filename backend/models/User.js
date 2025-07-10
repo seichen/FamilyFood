@@ -30,6 +30,11 @@ const UserSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'Family'
   },
+  unitPreference: {
+    type: String,
+    enum: ['metric', 'imperial'],
+    default: 'imperial'
+  },
   joinedDate: {
     type: Date,
     default: Date.now

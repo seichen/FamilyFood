@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useFamily } from '../context/FamilyContext';
+import { useAuth } from '../context/AuthContext';
 import './GroceryPage.css';
 
 const GroceryPage = () => {
   const { currentFamily } = useFamily();
+  const { token } = useAuth();
   const [groceryList, setGroceryList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -17,40 +19,14 @@ const GroceryPage = () => {
   const fetchGroceryList = async () => {
     try {
       setLoading(true);
-      // This would be replaced with actual API call
-      // const response = await axios.get(`/api/families/${currentFamily._id}/grocery`);
-      // setGroceryList(response.data);
-      
-      // Placeholder data for now
-      setGroceryList([
-        {
-          _id: '1',
-          name: 'Milk',
-          amount: 2,
-          unit: 'L',
-          category: 'Dairy',
-          priority: 'high',
-          addedBy: 'Mom'
-        },
-        {
-          _id: '2',
-          name: 'Bread',
-          amount: 1,
-          unit: 'loaf',
-          category: 'Bakery',
-          priority: 'medium',
-          addedBy: 'Dad'
-        },
-        {
-          _id: '3',
-          name: 'Apples',
-          amount: 6,
-          unit: 'pieces',
-          category: 'Fruits',
-          priority: 'low',
-          addedBy: 'Mom'
-        }
-      ]);
+      setError('');
+      const response = await fetch(`/api/families/${currentFamily._id}/grocery-list`, {
+        credentials: 'include',
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      });
+      if (!response.ok) throw new Error('Failed to fetch grocery list');
+      const data = await response.json();
+      setGroceryList(data);
     } catch (error) {
       setError('Failed to load grocery list');
       console.error('Error fetching grocery list:', error);
@@ -94,7 +70,6 @@ const GroceryPage = () => {
     <div className="grocery-page">
       <div className="grocery-header">
         <h1>Grocery List</h1>
-        <button className="add-item-btn">+ Add Item</button>
       </div>
 
       <div className="grocery-filters">
