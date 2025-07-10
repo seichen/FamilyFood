@@ -167,4 +167,59 @@ router.post('/signup/google', async (req, res) => {
   }
 });
 
+// Route for Email/Password Login
+router.post('/login/email', async (req, res) => {
+  const { email, password } = req.body;
+
+  // Basic validation
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password are required." });
+  }
+
+  try {
+    // Check if user exists
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ message: "Invalid credentials." });
+    }
+
+    // Check if user has a password (Google users don't have passwords)
+    if (!user.password) {
+      return res.status(400).json({ message: "This account was created with Google. Please sign in with Google." });
+    }
+
+    // Verify password
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Invalid credentials." });
+    }
+
+    // Generate JWT
+    const payload = {
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email
+      }
+    };
+
+    jwt.sign(
+      payload,
+      JWT_SECRET,
+      { expiresIn: '5h' }, // Token expires in 5 hours
+      (err, token) => {
+        if (err) throw err;
+        res.status(200).json({
+          token,
+          user: { id: user.id, name: user.name, email: user.email }
+        });
+      }
+    );
+
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
 module.exports = router;

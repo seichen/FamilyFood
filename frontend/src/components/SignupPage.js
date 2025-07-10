@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { GoogleLogin, useGoogleLogin } from '@react-oauth/google';
+import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom';
 
 // Basic styling will be added to main.css, this is for structure and logic
 const SignupPage = () => {
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -28,8 +31,8 @@ const SignupPage = () => {
     try {
       const res = await axios.post('/api/auth/signup/email', { name, email, password });
       console.log('Signup successful:', res.data);
-      // TODO: Handle successful signup (e.g., store token, redirect)
-      alert('Signup successful! Check console for token.');
+      // Handle successful signup by storing token and user data
+      login(res.data.user, res.data.token);
     } catch (err) {
       console.error('Signup error:', err.response ? err.response.data : err.message);
       setError(err.response && err.response.data.message ? err.response.data.message : 'Signup failed. Please try again.');
@@ -57,8 +60,8 @@ const SignupPage = () => {
     try {
       const res = await axios.post('/api/auth/signup/google', { idToken: credentialResponse.credential });
       console.log('Google Signup successful:', res.data);
-      // TODO: Handle successful signup (e.g., store token, redirect)
-      alert('Google Signup successful! Check console for token.');
+      // Handle successful signup by storing token and user data
+      login(res.data.user, res.data.token);
     } catch (err) {
       console.error('Google Signup error:', err.response ? err.response.data : err.message);
       setError(err.response && err.response.data.message ? err.response.data.message : 'Google signup failed. Please try again.');
@@ -80,63 +83,78 @@ const SignupPage = () => {
 
   return (
     <div className="signup-container">
-      <h2>Create Account</h2>
-      {error && <p className="error-message">{error}</p>}
-      <form onSubmit={handleEmailSignup}>
-        <div className="form-group">
-          <label htmlFor="name">Full Name</label>
-          <input
-            type="text"
-            name="name"
-            id="name"
-            value={name}
-            onChange={onChange}
-            required
+      <div>
+        <h2>Create Account</h2>
+        {error && (
+          <div className="error-message">
+            {error}
+          </div>
+        )}
+        <form onSubmit={handleEmailSignup} className="signup-form">
+          <div className="form-group">
+            <label htmlFor="name">Full Name</label>
+            <input
+              type="text"
+              name="name"
+              id="name"
+              value={name}
+              onChange={onChange}
+              required
+              disabled={loading}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="email">Email Address</label>
+            <input
+              type="email"
+              name="email"
+              id="email"
+              value={email}
+              onChange={onChange}
+              required
+              disabled={loading}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              name="password"
+              id="password"
+              value={password}
+              onChange={onChange}
+              minLength="8"
+              required
+              disabled={loading}
+            />
+          </div>
+          <button
+            type="submit"
+            className="btn-primary w-full"
             disabled={loading}
+          >
+            {loading ? 'Signing up...' : 'Sign Up with Email'}
+          </button>
+        </form>
+        <div className="sso-divider">
+          <span>OR</span>
+        </div>
+        <div className="google-signup-button-container">
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+            useOneTap
+            width="300px"
           />
         </div>
-        <div className="form-group">
-          <label htmlFor="email">Email Address</label>
-          <input
-            type="email"
-            name="email"
-            id="email"
-            value={email}
-            onChange={onChange}
-            required
-            disabled={loading}
-          />
+        <div className="mt-4 text-center">
+          <p>
+            Already have an account?{' '}
+            <Link to="/login" className="link-primary">
+              Sign in here
+            </Link>
+          </p>
         </div>
-        <div className="form-group">
-          <label htmlFor="password">Password</label>
-          <input
-            type="password"
-            name="password"
-            id="password"
-            value={password}
-            onChange={onChange}
-            minLength="8"
-            required
-            disabled={loading}
-          />
-        </div>
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'Signing up...' : 'Sign Up with Email'}
-        </button>
-      </form>
-      <div className="sso-divider">
-        <span>OR</span>
-      </div>
-      <div className="google-signup-button-container">
-        <GoogleLogin
-          onSuccess={handleGoogleSuccess}
-          onError={handleGoogleError}
-          useOneTap
-          width="300px" // Example width, adjust as needed
-        />
-        {/* <button onClick={() => login()} className="btn btn-google" disabled={loading}>
-          {loading ? 'Processing...' : 'Sign Up with Google'}
-        </button> */}
       </div>
     </div>
   );
