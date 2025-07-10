@@ -13,14 +13,14 @@
 
 .inventory-header h1 {
   font-size: 2rem;
-  color: #2c3e50;
+  color: var(--color-dark-neutral);
   margin: 0;
 }
 
 .add-item-btn {
   padding: 0.75rem 1.5rem;
-  background-color: #3498db;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-neutral);
   border: none;
   border-radius: 8px;
   font-size: 1rem;
@@ -30,7 +30,7 @@
 }
 
 .add-item-btn:hover {
-  background-color: #2980b9;
+  background-color: var(--color-primary-dark);
 }
 
 .inventory-filters {
@@ -42,7 +42,7 @@
 
 .filter-select {
   padding: 0.5rem;
-  border: 2px solid #e1e8ed;
+  border: 2px solid var(--color-gray-300);
   border-radius: 6px;
   font-size: 1rem;
   min-width: 150px;
@@ -50,7 +50,7 @@
 
 .search-input {
   padding: 0.5rem 1rem;
-  border: 2px solid #e1e8ed;
+  border: 2px solid var(--color-gray-300);
   border-radius: 6px;
   font-size: 1rem;
   flex: 1;
@@ -60,7 +60,7 @@
 .search-input:focus,
 .filter-select:focus {
   outline: none;
-  border-color: #3498db;
+  border-color: var(--color-primary);
 }
 
 .inventory-grid {
@@ -70,17 +70,17 @@
 }
 
 .inventory-card {
-  background: white;
+  background: var(--color-neutral);
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px rgba(44, 62, 80, 0.1);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border: 1px solid #e1e8ed;
+  border: 1px solid var(--color-gray-300);
 }
 
 .inventory-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 16px rgba(44, 62, 80, 0.15);
 }
 
 .item-header {
@@ -92,14 +92,14 @@
 
 .item-name {
   font-size: 1.25rem;
-  color: #2c3e50;
+  color: var(--color-dark-neutral);
   margin: 0;
   flex: 1;
 }
 
 .item-category {
-  background-color: #e8f5e8;
-  color: #27ae60;
+  background-color: var(--color-gray-100);
+  color: var(--color-primary);
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -113,14 +113,14 @@
 
 .item-amount {
   font-size: 1.1rem;
-  color: #2c3e50;
+  color: var(--color-dark-neutral);
   font-weight: 600;
   margin-bottom: 0.5rem;
 }
 
 .item-expiry {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--color-gray-700);
 }
 
 .item-actions {
@@ -141,30 +141,31 @@
 }
 
 .edit-item-btn {
-  background-color: #f39c12;
-  color: white;
+  background-color: var(--color-secondary);
+  color: var(--color-dark-neutral);
 }
 
 .edit-item-btn:hover {
-  background-color: #e67e22;
+  background-color: var(--color-primary);
+  color: var(--color-neutral);
 }
 
 .use-item-btn {
-  background-color: #27ae60;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-neutral);
 }
 
 .use-item-btn:hover {
-  background-color: #229954;
+  background-color: var(--color-primary-dark);
 }
 
 .remove-item-btn {
-  background-color: #e74c3c;
-  color: white;
+  background-color: var(--color-accent);
+  color: var(--color-neutral);
 }
 
 .remove-item-btn:hover {
-  background-color: #c0392b;
+  background-color: var(--color-primary);
 }
 
 /* No Inventory State */
@@ -172,9 +173,9 @@
   grid-column: 1 / -1;
   text-align: center;
   padding: 3rem;
-  background: white;
+  background: var(--color-neutral);
   border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px rgba(44, 62, 80, 0.1);
 }
 
 .no-inventory-icon {
@@ -184,19 +185,19 @@
 
 .no-inventory h3 {
   font-size: 1.5rem;
-  color: #2c3e50;
+  color: var(--color-dark-neutral);
   margin: 0 0 0.5rem 0;
 }
 
 .no-inventory p {
-  color: #666;
+  color: var(--color-gray-700);
   margin: 0 0 1.5rem 0;
 }
 
 .add-first-item-btn {
   padding: 0.75rem 1.5rem;
-  background-color: #3498db;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-neutral);
   border: none;
   border-radius: 8px;
   font-size: 1rem;
@@ -206,7 +207,7 @@
 }
 
 .add-first-item-btn:hover {
-  background-color: #2980b9;
+  background-color: var(--color-primary-dark);
 }
 
 /* Loading and Error States */
@@ -223,8 +224,8 @@
 .loading-spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #3498db;
+  border: 4px solid var(--color-gray-300);
+  border-top: 4px solid var(--color-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;
@@ -237,8 +238,8 @@
 
 .inventory-error button {
   padding: 0.5rem 1rem;
-  background-color: #3498db;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-neutral);
   border: none;
   border-radius: 6px;
   cursor: pointer;

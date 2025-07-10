@@ -3,8 +3,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 0 2rem;
-  background-color: #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-neutral);
+  box-shadow: 0 2px 4px rgba(44, 62, 80, 0.1);
   height: 70px;
   position: sticky;
   top: 0;
@@ -19,13 +19,13 @@
 .navbar-logo {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #2c3e50;
+  color: var(--color-dark-neutral);
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .navbar-logo:hover {
-  color: #3498db;
+  color: var(--color-primary);
 }
 
 .navbar-menu {
@@ -36,7 +36,7 @@
 
 .navbar-link {
   text-decoration: none;
-  color: #555;
+  color: var(--color-gray-500);
   font-weight: 500;
   padding: 0.5rem 1rem;
   border-radius: 6px;
@@ -44,13 +44,13 @@
 }
 
 .navbar-link:hover {
-  color: #3498db;
-  background-color: #f8f9fa;
+  color: var(--color-primary);
+  background-color: var(--color-gray-100);
 }
 
 .navbar-link.active {
-  color: #3498db;
-  background-color: #e3f2fd;
+  color: var(--color-primary);
+  background-color: var(--color-gray-100);
 }
 
 .navbar-right {
@@ -69,18 +69,18 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background-color: #f8f9fa;
-  border: 1px solid #dee2e6;
+  background-color: var(--color-gray-100);
+  border: 1px solid var(--color-gray-300);
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.9rem;
-  color: #495057;
+  color: var(--color-gray-700);
   transition: all 0.3s ease;
 }
 
 .family-dropdown-toggle:hover {
-  background-color: #e9ecef;
-  border-color: #adb5bd;
+  background-color: var(--color-gray-200);
+  border-color: var(--color-gray-400);
 }
 
 .dropdown-arrow {
@@ -92,10 +92,10 @@
   position: absolute;
   top: 100%;
   right: 0;
-  background-color: white;
-  border: 1px solid #dee2e6;
+  background-color: var(--color-neutral);
+  border: 1px solid var(--color-gray-300);
   border-radius: 6px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px rgba(44, 62, 80, 0.1);
   min-width: 200px;
   z-index: 1001;
   margin-top: 0.5rem;
@@ -109,24 +109,24 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: #495057;
+  color: var(--color-gray-700);
   transition: background-color 0.3s ease;
 }
 
 .family-dropdown-item:hover {
-  background-color: #f8f9fa;
+  background-color: var(--color-gray-100);
 }
 
 .family-dropdown-item.active {
-  background-color: #e3f2fd;
-  color: #3498db;
+  background-color: var(--color-gray-100);
+  color: var(--color-primary);
 }
 
 /* Logout Button */
 .navbar-logout {
   padding: 0.5rem 1rem;
-  background-color: #dc3545;
-  color: white;
+  background-color: var(--color-accent);
+  color: var(--color-neutral);
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -135,7 +135,7 @@
 }
 
 .navbar-logout:hover {
-  background-color: #c82333;
+  background-color: var(--color-primary);
 }
 
 /* Responsive Design */
