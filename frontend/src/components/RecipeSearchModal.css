@@ -312,6 +312,222 @@
     padding: 1rem 1rem 0.75rem 1rem;
   }
   .modal-body {
-    padding: 1rem;
+    padding: 1rem; /* Base padding for mobile modal body */
   }
-} 
+
+  /* Create Recipe Modal Specific Mobile Adjustments */
+  .form-row {
+    /* Default flex-direction is row, which is fine for .step-row */
+    /* For .ingredient-row, flex-wrap: wrap is already set, we'll adjust children */
+    margin-bottom: 1rem; /* Increase bottom margin for better separation when stacked */
+  }
+
+  .ingredient-row {
+    gap: 0.65rem; /* Adjust gap for stacked items */
+  }
+
+  .ingredient-name-wrapper,
+  .ingredient-amount-input,
+  .ingredient-unit-select {
+    width: 100% !important; /* Make these elements full width to stack nicely */
+    flex-basis: auto !important; /* Reset flex-basis if previously set */
+    min-width: 0 !important; /* Override any min-width from general classes */
+  }
+
+  .ingredient-amount-input,
+  .ingredient-unit-select {
+    /* width: 100% is already set above */
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .ingredient-row .remove-item-btn {
+    margin-left: auto; /* Push to the far right */
+    margin-top: 0.25rem;
+    align-self: flex-end;
+  }
+
+  .step-input.search-input { /* Be specific for step input */
+    min-width: 0; /* Allow step input to shrink */
+  }
+
+  /* General input adjustments for mobile */
+  .search-input,
+  .type-filter {
+    min-width: 0 !important; /* Remove min-width constraint on mobile */
+    font-size: 1rem; /* Keep font size readable, ensure it's not too small */
+    /* width: 100%; /* Default to full width for standalone inputs/selects. This will be handled by label styling or specific wrappers. */
+  }
+
+  /* Ensure labels also allow inputs to go full width */
+  .modal-body > form > label { /* Target labels that are direct children of the form */
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem; /* Space between label text and input */
+    width: 100%; /* Make label take full width */
+  }
+  .modal-body > form > label > .search-input,
+  .modal-body > form > label > .type-filter {
+     width: 100%; /* Ensure inputs within these specific labels are also full width */
+  }
+
+  .search-btn {
+    padding: 0.75rem 1rem; /* Adjust padding for mobile */
+    font-size: 1rem; /* Keep button text readable */
+  }
+
+  .add-item-btn { /* For "Add Step" / "Add Ingredient" */
+      width: 100%;
+      margin-top: 0.5rem;
+      margin-bottom: 1rem !important; /* Add more bottom margin, ensure it applies over inline style */
+  }
+
+  .create-recipe-modal-form-section-title {
+    margin-top: 1.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+
+  .modal-header h2 {
+    font-size: 1.25rem; /* Slightly smaller title for mobile */
+  }
+
+  .public-recipe-label {
+    margin: 0.75rem 0 1rem 0; /* Adjust margins */
+    width: 100%; /* Ensure it takes full width */
+  }
+  .public-recipe-label input[type="checkbox"] {
+    width: auto; /* Let checkbox size itself */
+  }
+
+
+  .ingredient-search-dropdown {
+    font-size: 0.9rem; /* Slightly smaller font in dropdown for mobile */
+  }
+}
+
+/* Styles for CreateRecipeModal specific elements */
+.create-recipe-modal-form-section-title {
+  margin: 1.5rem 0 0.5rem 0;
+  font-weight: 500;
+  color: var(--color-dark-neutral); /* Added for consistency */
+}
+
+.form-row {
+  display: flex;
+  align-items: center; /* Default alignment */
+  margin-bottom: 0.75rem; /* Consistent margin */
+  gap: 0.5rem; /* Default gap, can be overridden by specific rows */
+}
+
+.step-row {
+  /* Uses default .form-row gap */
+}
+
+.ingredient-row {
+  flex-wrap: wrap;
+  align-items: flex-start; /* Align items to the start for wrapped lines */
+  gap: 0.5rem; /* Standardized gap */
+}
+
+.step-input { /* Applied to the input within a step row */
+  flex: 1;
+  min-width: 0; /* Allow shrinking */
+}
+
+.ingredient-name-wrapper {
+  flex: 2 1 150px; /* flex-grow, flex-shrink, flex-basis */
+  position: relative; /* For absolute positioning of dropdown */
+  display: flex; /* To make the input 100% width of this wrapper */
+  flex-direction: column; /* Stack input and dropdown */
+}
+
+.ingredient-name-wrapper .search-input {
+  width: 100%; /* Make input take full width of wrapper */
+}
+
+
+.ingredient-amount-input {
+  width: 80px;
+  flex-shrink: 0; /* Prevent shrinking too much */
+}
+
+.ingredient-unit-select {
+  width: 90px;
+  flex-shrink: 0; /* Prevent shrinking too much */
+}
+
+.remove-item-btn {
+  font-size: 1.25rem; /* Slightly larger for easier tapping */
+  color: var(--color-red-600); /* Tailwind red-600 */
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem; /* Add some padding for tap area */
+  line-height: 1; /* Ensure icon is centered */
+  margin-left: auto; /* Pushes button to the end in step-row */
+}
+.remove-item-btn:hover {
+  color: var(--color-red-700); /* Tailwind red-700 for hover */
+}
+.ingredient-row .remove-item-btn {
+  margin-left: 0; /* Reset margin for ingredient row where order is different */
+  align-self: center; /* Center button vertically in ingredient row */
+}
+
+
+.ingredient-search-dropdown {
+  background: var(--color-neutral);
+  border: 1px solid var(--color-gray-200); /* Softer border */
+  border-radius: 0.375rem; /* Consistent with inputs */
+  margin-top: 0.25rem;
+  z-index: 10;
+  position: absolute;
+  width: 100%; /* Make it full width of its wrapper */
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); /* Subtle shadow */
+  max-height: 200px;
+  overflow-y: auto;
+  top: 100%; /* Position dropdown below the input field */
+  left: 0;
+}
+
+.ingredient-search-dropdown-item {
+  padding: 0.5rem 0.75rem; /* More padding */
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-dark-neutral);
+}
+.ingredient-search-dropdown-item:hover {
+  background-color: var(--color-gray-100);
+}
+
+.create-new-ingredient-prompt {
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  color: var(--color-primary); /* Use primary color */
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.create-new-ingredient-prompt:hover {
+  background-color: var(--color-gray-100);
+}
+
+.ingredient-type-select { /* This is a .type-filter class */
+  margin-top: 0.5rem; /* Space from ingredient name input */
+  width: 100%; /* Make it full width of its column */
+}
+
+.loading-text-small {
+  font-size: 0.75rem; /* 12px */
+  color: var(--color-gray-500);
+  padding: 0.25rem 0 0 0.25rem; /* Align with input text, add some top padding */
+}
+
+.public-recipe-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  color: var(--color-gray-700); /* Consistent label color */
+  font-weight: normal; /* Standard label weight */
+}

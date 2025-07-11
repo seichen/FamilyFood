@@ -47,7 +47,43 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
     }
   }, [isOpen]);
 
+  // Debounce search handler
+  const debouncedSearch = React.useCallback(
+    (idx, search) => {
+      const performSearch = async () => {
+        setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, loading: true, showCreate: false } : ing));
+        try {
+          const res = await fetch(`/api/ingredients?search=${encodeURIComponent(search)}&limit=10`);
+          const data = await res.json();
+          setIngredients(prev => prev.map((ing, i) =>
+            i === idx ? { ...ing, searchResults: data.ingredients, loading: false, showCreate: search && !data.ingredients.some(ingr => ingr.name.toLowerCase() === search.toLowerCase()) } : ing
+          ));
+        } catch {
+          setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, searchResults: [], loading: false, showCreate: true } : ing));
+        }
+      };
+
+      const timerId = setTimeout(performSearch, 300); // 300ms delay
+      return () => clearTimeout(timerId);
+    },
+    [] // No dependencies, function is stable unless API changes
+  );
+
+
   // Ingredient search handler
+  const handleIngredientSearch = (idx, search) => {
+    // Update input value immediately
+    setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, ingredientName: search, ingredient: null } : ing));
+    // Trigger debounced search
+    if (search.trim()) {
+      debouncedSearch(idx, search.trim());
+    } else {
+      // Clear results if search is empty
+      setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, searchResults: [], loading: false, showCreate: false } : ing));
+    }
+  };
+
+  // Add/Remove step
   const handleIngredientSearch = async (idx, search) => {
     setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, loading: true, ingredientName: search, showCreate: false } : ing));
     try {
@@ -168,64 +204,57 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
               {TYPE_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
             </select>
           </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '1rem 0' }}>
+          <label className="public-recipe-label">
             <input type="checkbox" checked={isPublic} onChange={e => setIsPublic(e.target.checked)} />
             Public Recipe
           </label>
 
-          <div style={{ margin: '1.5rem 0 0.5rem 0', fontWeight: 500 }}>Steps</div>
+          <div className="create-recipe-modal-form-section-title">Steps</div>
           {steps.map((step, idx) => (
-            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: 8 }}>
+            <div key={idx} className="form-row step-row">
               <input
                 type="text"
                 value={step}
                 onChange={e => updateStep(idx, e.target.value)}
                 required
                 placeholder={`Step ${idx + 1}`}
-                className="search-input"
-                style={{ flex: 1 }}
+                className="search-input step-input"
               />
               {steps.length > 1 && (
-                <button type="button" onClick={() => removeStep(idx)} style={{ fontSize: 18, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer' }}>🗑️</button>
+                <button type="button" onClick={() => removeStep(idx)} className="remove-item-btn">🗑️</button>
               )}
             </div>
           ))}
-          <button type="button" onClick={addStep} className="search-btn" style={{ marginBottom: 16 }}>Add Step</button>
+          <button type="button" onClick={addStep} className="search-btn add-item-btn" style={{ marginBottom: 16 }}>Add Step</button>
 
-          <div style={{ margin: '1.5rem 0 0.5rem 0', fontWeight: 500 }}>Ingredients</div>
+          <div className="create-recipe-modal-form-section-title">Ingredients</div>
           {ingredients.map((ing, idx) => (
-            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-              <div style={{ flex: 2, minWidth: 120 }}>
+            <div key={idx} className="form-row ingredient-row">
+              <div className="ingredient-name-wrapper">
                 <input
                   type="text"
                   value={ing.ingredientName}
-                  onChange={e => {
-                    updateIngredientField(idx, 'ingredientName', e.target.value);
-                    handleIngredientSearch(idx, e.target.value);
-                  }}
+                  onChange={e => handleIngredientSearch(idx, e.target.value)}
                   placeholder="Search or enter ingredient"
-                  className="search-input"
-                  style={{ width: '100%' }}
+                  className="search-input" // Full width by default via ingredient-name-wrapper
                   required
                   autoComplete="off"
                 />
-                {ing.loading && <div style={{ fontSize: 12 }}>Searching...</div>}
-                {ing.searchResults.length > 0 && !ing.isNew && (
-                  <div style={{ background: '#fff', border: '1px solid #eee', borderRadius: 4, marginTop: 2, zIndex: 10, position: 'absolute', width: '90%' }}>
+                {ing.loading && <div className="loading-text-small">Searching...</div>}
+                {(ing.searchResults.length > 0 || ing.showCreate) && !ing.isNew && (
+                  <div className="ingredient-search-dropdown">
                     {ing.searchResults.map(opt => (
-                      <div key={opt._id} style={{ padding: 4, cursor: 'pointer' }} onClick={() => selectIngredient(idx, opt)}>{opt.name}</div>
+                      <div key={opt._id} className="ingredient-search-dropdown-item" onClick={() => selectIngredient(idx, opt)}>{opt.name}</div>
                     ))}
-                  </div>
-                )}
-                {ing.showCreate && !ing.isNew && (
-                  <div style={{ background: '#fff', border: '1px solid #eee', borderRadius: 4, marginTop: 2, zIndex: 10, position: 'absolute', width: '90%' }}>
-                    <div style={{ padding: 4, cursor: 'pointer', color: '#2563eb' }} onClick={() => chooseCreateIngredient(idx)}>
-                      + Create "{ing.ingredientName}"
-                    </div>
+                    {ing.showCreate && !ing.searchResults.some(r => r.name.toLowerCase() === ing.ingredientName.toLowerCase()) && (
+                       <div className="create-new-ingredient-prompt" onClick={() => chooseCreateIngredient(idx)}>
+                        + Create "{ing.ingredientName}"
+                      </div>
+                    )}
                   </div>
                 )}
                 {ing.isNew && (
-                  <select value={ing.ingredientType} onChange={e => setIngredientType(idx, e.target.value)} className="type-filter" style={{ marginTop: 2 }}>
+                  <select value={ing.ingredientType} onChange={e => setIngredientType(idx, e.target.value)} className="type-filter ingredient-type-select">
                     {INGREDIENT_TYPE_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                   </select>
                 )}
@@ -235,8 +264,7 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
                 value={ing.amount}
                 onChange={e => updateIngredientField(idx, 'amount', e.target.value)}
                 placeholder="Amount"
-                className="search-input"
-                style={{ width: 80 }}
+                className="search-input ingredient-amount-input"
                 required
                 min={0}
                 step="any"
@@ -244,17 +272,16 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
               <select
                 value={ing.unit}
                 onChange={e => updateIngredientField(idx, 'unit', e.target.value)}
-                className="type-filter"
-                style={{ width: 90 }}
+                className="type-filter ingredient-unit-select"
               >
                 {UNIT_OPTIONS.map(u => <option key={u} value={u}>{u}</option>)}
               </select>
               {ingredients.length > 1 && (
-                <button type="button" onClick={() => removeIngredient(idx)} style={{ fontSize: 18, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer' }}>🗑️</button>
+                <button type="button" onClick={() => removeIngredient(idx)} className="remove-item-btn">🗑️</button>
               )}
             </div>
           ))}
-          <button type="button" onClick={addIngredient} className="search-btn" style={{ marginBottom: 16 }}>Add Ingredient</button>
+          <button type="button" onClick={addIngredient} className="search-btn add-item-btn" style={{ marginBottom: 16 }}>Add Ingredient</button>
 
           <button type="submit" className="search-btn" disabled={submitting} style={{ width: '100%', marginTop: 16 }}>
             {submitting ? 'Creating...' : 'Create Recipe'}
