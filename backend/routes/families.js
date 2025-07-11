@@ -101,6 +101,7 @@ router.post('/', authenticateToken, async (req, res) => {
     const newFamily = new Family({
       name: name.trim(),
       creatorId: userId,
+      joinCode: joinCode,
       members: [{
         user: userId,
         permissions: 'admin',

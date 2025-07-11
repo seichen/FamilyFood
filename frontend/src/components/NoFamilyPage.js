@@ -8,7 +8,8 @@ const NoFamilyPage = () => {
   const [showJoinForm, setShowJoinForm] = useState(false);
   const [formData, setFormData] = useState({
     familyName: '',
-    familyCode: ''
+    familyCode: '',
+    relation: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -26,14 +27,21 @@ const NoFamilyPage = () => {
       setError('Please enter a family name');
       return;
     }
+    if (!formData.relation.trim()) {
+      setError('Please enter your relation to the family');
+      return;
+    }
 
     setLoading(true);
     setError('');
 
     try {
-      await createFamily({ name: formData.familyName.trim() });
+      await createFamily({ 
+        name: formData.familyName.trim(),
+        relation: formData.relation.trim()
+      });
       setShowCreateForm(false);
-      setFormData({ familyName: '', familyCode: '' });
+      setFormData({ familyName: '', familyCode: '', relation: '' });
     } catch (error) {
       setError(error.response?.data?.message || 'Failed to create family');
     } finally {
@@ -47,14 +55,18 @@ const NoFamilyPage = () => {
       setError('Please enter a family code');
       return;
     }
+    if (!formData.relation.trim()) {
+      setError('Please enter your relation to the family');
+      return;
+    }
 
     setLoading(true);
     setError('');
 
     try {
-      await joinFamily(formData.familyCode.trim());
+      await joinFamily(formData.familyCode.trim(), formData.relation.trim());
       setShowJoinForm(false);
-      setFormData({ familyName: '', familyCode: '' });
+      setFormData({ familyName: '', familyCode: '', relation: '' });
     } catch (error) {
       setError(error.response?.data?.message || 'Failed to join family');
     } finally {
@@ -114,6 +126,19 @@ const NoFamilyPage = () => {
                   />
                 </div>
                 
+                <div className="form-group">
+                  <label htmlFor="relation">Your Relation</label>
+                  <input
+                    type="text"
+                    id="relation"
+                    name="relation"
+                    value={formData.relation}
+                    onChange={handleInputChange}
+                    placeholder="e.g., Mom, Dad, Auntie Lainie, etc"
+                    disabled={loading}
+                  />
+                </div>
+                
                 {error && <div className="error-message">{error}</div>}
                 
                 <div className="form-actions">
@@ -123,7 +148,7 @@ const NoFamilyPage = () => {
                     onClick={() => {
                       setShowCreateForm(false);
                       setError('');
-                      setFormData({ familyName: '', familyCode: '' });
+                      setFormData({ familyName: '', familyCode: '', relation: '' });
                     }}
                     disabled={loading}
                   >
@@ -161,6 +186,19 @@ const NoFamilyPage = () => {
                   />
                 </div>
                 
+                <div className="form-group">
+                  <label htmlFor="relation">Your Relation</label>
+                  <input
+                    type="text"
+                    id="relation"
+                    name="relation"
+                    value={formData.relation}
+                    onChange={handleInputChange}
+                    placeholder="e.g., Mom, Dad, Auntie Lainie, etc"
+                    disabled={loading}
+                  />
+                </div>
+                
                 {error && <div className="error-message">{error}</div>}
                 
                 <div className="form-actions">
@@ -170,7 +208,7 @@ const NoFamilyPage = () => {
                     onClick={() => {
                       setShowJoinForm(false);
                       setError('');
-                      setFormData({ familyName: '', familyCode: '' });
+                      setFormData({ familyName: '', familyCode: '', relation: '' });
                     }}
                     disabled={loading}
                   >

@@ -22,6 +22,7 @@ export const FamilyProvider = ({ children }) => {
   useEffect(() => {
     if (isAuthenticated && token) {
       fetchUserFamilies();
+      fetchCurrentFamily();
     } else {
       setUserFamilies([]);
       setCurrentFamily(null);
@@ -31,20 +32,28 @@ export const FamilyProvider = ({ children }) => {
 
   const fetchUserFamilies = async () => {
     try {
-      setLoading(true);
       console.log('Fetching user families...');
       const response = await axios.get('/api/families/user');
       console.log('User families response:', response.data);
       setUserFamilies(response.data);
-      
-      // Set current family to the first one if available
-      if (response.data.length > 0 && !currentFamily) {
-        setCurrentFamily(response.data[0]);
-      }
     } catch (error) {
       console.error('Error fetching user families:', error);
       console.error('Error response:', error.response?.data);
       setUserFamilies([]);
+    }
+  };
+
+  const fetchCurrentFamily = async () => {
+    try {
+      setLoading(true);
+      console.log('Fetching current family...');
+      const response = await axios.get('/api/families/current');
+      console.log('Current family response:', response.data);
+      setCurrentFamily(response.data);
+    } catch (error) {
+      console.error('Error fetching current family:', error);
+      console.error('Error response:', error.response?.data);
+      setCurrentFamily(null);
     } finally {
       setLoading(false);
     }
@@ -66,10 +75,10 @@ export const FamilyProvider = ({ children }) => {
     }
   };
 
-  const joinFamily = async (familyCode) => {
+  const joinFamily = async (familyCode, relation) => {
     try {
       console.log('Joining family with code:', familyCode);
-      const response = await axios.post('/api/families/join', { familyCode });
+      const response = await axios.post('/api/families/join', { familyCode, relation });
       console.log('Join family response:', response.data);
       const joinedFamily = response.data;
       setUserFamilies(prev => [...prev, joinedFamily]);
@@ -82,8 +91,17 @@ export const FamilyProvider = ({ children }) => {
     }
   };
 
-  const switchFamily = (family) => {
-    setCurrentFamily(family);
+  const switchFamily = async (family) => {
+    try {
+      console.log('Switching to family:', family._id);
+      // Update the user's lastFamilyVisited by making a request to the backend
+      await axios.post(`/api/families/${family._id}/set-current`);
+      setCurrentFamily(family);
+    } catch (error) {
+      console.error('Error switching family:', error);
+      // Still update the local state even if the backend call fails
+      setCurrentFamily(family);
+    }
   };
 
   const value = {
@@ -93,7 +111,8 @@ export const FamilyProvider = ({ children }) => {
     createFamily,
     joinFamily,
     switchFamily,
-    fetchUserFamilies
+    fetchUserFamilies,
+    fetchCurrentFamily
   };
 
   return (
