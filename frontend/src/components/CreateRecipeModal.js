@@ -55,7 +55,18 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
       const res = await fetch(`/api/ingredients?search=${encodeURIComponent(search)}&limit=10`);
       const data = await res.json();
       setIngredients(prev => prev.map((ing, i) =>
-        i === idx ? { ...ing, searchResults: data.ingredients, loading: false, showCreate: search && !data.ingredients.some(ingr => ingr.name.toLowerCase() === search.toLowerCase()) } : ing
+        i === idx
+          ? {
+              ...ing,
+              searchResults: data.ingredients,
+              loading: false,
+              showCreate:
+                search &&
+                !data.ingredients.some(ingr =>
+                  ingr.name.toLowerCase().includes(search.toLowerCase())
+                )
+            }
+          : ing
       ));
     } catch {
       setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, searchResults: [], loading: false, showCreate: true } : ing));
@@ -72,7 +83,18 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
   const removeIngredient = idx => setIngredients(ingredients.filter((_, i) => i !== idx));
 
   // Select ingredient from search
-  const selectIngredient = (idx, ingr) => setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, ingredient: ingr, ingredientName: ingr.name, isNew: false, showCreate: false } : ing));
+  const selectIngredient = (idx, ingr) => setIngredients(prev => prev.map((ing, i) =>
+    i === idx
+      ? {
+          ...ing,
+          ingredient: ingr,
+          ingredientName: ingr.name,
+          isNew: false,
+          showCreate: false,
+          searchResults: [],
+        }
+      : ing
+  ));
 
   // Choose to create new ingredient
   const chooseCreateIngredient = idx => setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, isNew: true, showCreate: false } : ing));
@@ -87,6 +109,13 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
     setSubmitting(true);
     setError('');
     try {
+      // Validate ingredients: all must have a valid ingredient object
+      const missingIngredient = ingredients.find(ing => !ing.ingredient && !ing.isNew);
+      if (missingIngredient) {
+        setError('Please select or create all ingredients before submitting.');
+        setSubmitting(false);
+        return;
+      }
       // 1. Create new ingredients if needed
       const updatedIngredients = await Promise.all(ingredients.map(async (ing) => {
         if (ing.isNew && ing.ingredientName) {
