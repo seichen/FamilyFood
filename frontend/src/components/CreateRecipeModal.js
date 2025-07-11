@@ -50,6 +50,10 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
 
   // Ingredient search handler
   const handleIngredientSearch = async (idx, search) => {
+    if (!search) {
+      setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, searchResults: [], loading: false, showCreate: false } : ing));
+      return;
+    }
     setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, loading: true, ingredientName: search, showCreate: false } : ing));
     try {
       const res = await fetch(`/api/ingredients?search=${encodeURIComponent(search)}&limit=10`);
@@ -60,16 +64,12 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
               ...ing,
               searchResults: data.ingredients,
               loading: false,
-              showCreate:
-                search &&
-                !data.ingredients.some(ingr =>
-                  ingr.name.toLowerCase().includes(search.toLowerCase())
-                )
+              showCreate: !!search // Always show +Create if there is input
             }
           : ing
       ));
     } catch {
-      setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, searchResults: [], loading: false, showCreate: true } : ing));
+      setIngredients(prev => prev.map((ing, i) => i === idx ? { ...ing, searchResults: [], loading: false, showCreate: !!search } : ing));
     }
   };
 
@@ -242,18 +242,16 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
                     autoComplete="off"
                   />
                   {ing.loading && <div className="loading-text">Searching...</div>}
-                  {ing.searchResults.length > 0 && !ing.isNew && (
+                  {((ing.searchResults.length > 0) || ing.showCreate) && (
                     <div className="search-dropdown">
                       {ing.searchResults.map(opt => (
                         <div key={opt._id} className="search-option" onClick={() => selectIngredient(idx, opt)}>{opt.name}</div>
                       ))}
-                    </div>
-                  )}
-                  {ing.showCreate && !ing.isNew && (
-                    <div className="search-dropdown">
-                      <div className="search-option create-option" onClick={() => chooseCreateIngredient(idx)}>
-                        + Create "{ing.ingredientName}"
-                      </div>
+                      {ing.showCreate && (
+                        <div className="search-option create-option" onClick={() => chooseCreateIngredient(idx)}>
+                          + Create "{ing.ingredientName}"
+                        </div>
+                      )}
                     </div>
                   )}
                   {ing.isNew && (
