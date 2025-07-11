@@ -38,6 +38,18 @@ app.use('/api/auth', authRoutes);
 const familyRoutes = require('../routes/families');
 app.use('/api/families', familyRoutes);
 
+// Import Recipe Routes
+const recipeRoutes = require('../routes/recipes');
+app.use('/api/recipes', recipeRoutes);
+
+// Import Ingredient Routes
+const ingredientRoutes = require('../routes/ingredients');
+app.use('/api/ingredients', ingredientRoutes);
+
+// Import Hardware Routes
+const hardwareRoutes = require('../routes/hardware');
+app.use('/api/hardware', hardwareRoutes);
+
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('MongoDB connected successfully'))

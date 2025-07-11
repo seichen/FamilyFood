@@ -4,6 +4,7 @@ const Family = require('../models/Family');
 const User = require('../models/User');
 const { authenticateToken } = require('../middleware/auth');
 const { convertToBaseUnit, convertFromBaseUnit, canConvertUnits, getUnitCategory, convertWithDensity } = require('../utils/unitConverter');
+const Ingredient = require('../models/Ingredient');
 
 // Get all families for the authenticated user
 router.get('/user', authenticateToken, async (req, res) => {
@@ -322,92 +323,45 @@ router.get('/:id/grocery-list', authenticateToken, async (req, res) => {
     const isMember = family.members.some(m => m.user.toString() === userId);
     if (!isMember) return res.status(403).json({ message: 'Access denied' });
     // Calculate missing ingredients with proper unit conversion
-    const pantry = {};
-    const pantryUnits = {};
-    
-    // Convert all pantry ingredients to base units and store by ingredient ID
-    family.ingredients.forEach(item => {
-      const ingredientId = item.ingredient._id.toString();
-      const ingredientName = item.ingredient.name;
-      let baseAmount;
-      
-      // Try standard conversion first
-      baseAmount = convertToBaseUnit(item.amount, item.unit);
-      
-      if (!pantry[ingredientId]) {
-        pantry[ingredientId] = 0;
-        pantryUnits[ingredientId] = item.unit; // Store original unit for reference
+    var stock = {};
+    var stockUnits = {};
+    for (const ingredient of family.ingredients) {
+      const baseAmount = convertToBaseUnit(ingredient.amount, ingredient.unit);
+      if (!stock[ingredient.ingredient.id]) {
+        stock[ingredient.ingredient.id] = 0;
+        stockUnits[ingredient.ingredient.id] = ingredient.unit;
       }
-      pantry[ingredientId] += baseAmount;
-    });
-    
-    // Calculate total needed ingredients from scheduled recipes
-    const needed = {};
-    const neededUnits = {};
-    
-    family.scheduledRecipes.forEach(sched => {
-      if (sched.recipe && sched.recipe.ingredients) {
-        sched.recipe.ingredients.forEach(ri => {
-          const ingredientId = ri.ingredient._id.toString();
-          const ingredientName = ri.ingredient.name;
-          let baseAmount;
-          
-          // Try standard conversion first
-          baseAmount = convertToBaseUnit(ri.amount, ri.unit);
-          
-          if (!needed[ingredientId]) {
-            needed[ingredientId] = 0;
-            neededUnits[ingredientId] = ri.unit; // Store original unit for reference
-          }
-          needed[ingredientId] += baseAmount;
-        });
-      }
-    });
-    
-    // Calculate missing ingredients
-    const missing = [];
-    Object.keys(needed).forEach(ingredientId => {
-      const pantryBaseAmount = pantry[ingredientId] || 0;
-      const neededBaseAmount = needed[ingredientId];
-      
-      if (neededBaseAmount > pantryBaseAmount) {
-        const missingBaseAmount = neededBaseAmount - pantryBaseAmount;
-        
-        // Find the ingredient object
-        let ingredientObj = null;
-        
-        // First try to find in family pantry
-        const pantryItem = family.ingredients.find(i => i.ingredient._id.toString() === ingredientId);
-        if (pantryItem) {
-          ingredientObj = pantryItem.ingredient;
+      stock[ingredient.ingredient.id] += baseAmount;
+      stockUnits[ingredient.ingredient.id] = ingredient.unit;
+    }
+    var neededIngredients = {};
+    for (const recipe of family.scheduledRecipes) {
+      for (const ingredient of recipe.recipe.ingredients) {
+        if (!stock[ingredient.ingredient.id]) {
+          const baseAmount = convertToBaseUnit(ingredient.amount, ingredient.unit);
+          stock[ingredient.ingredient.id] = 0 - baseAmount;
+          stockUnits[ingredient.ingredient.id] = ingredient.unit;
+        } else if (getUnitCategory(ingredient.unit) === getUnitCategory(stockUnits[ingredient.ingredient.id])) {
+          const baseAmount = convertToBaseUnit(ingredient.amount, ingredient.unit);
+          stock[ingredient.ingredient.id] -= baseAmount;
         } else {
-          // If not in pantry, find in scheduled recipes
-          for (const sched of family.scheduledRecipes) {
-            if (sched.recipe && sched.recipe.ingredients) {
-              const recipeIngredient = sched.recipe.ingredients.find(ri => 
-                ri.ingredient._id.toString() === ingredientId
-              );
-              if (recipeIngredient) {
-                ingredientObj = recipeIngredient.ingredient;
-                break;
-              }
-            }
-          }
+          // convert the ingredient to the stock unit
+          const convertedAmount = convertWithDensity(ingredient.amount, ingredient.unit, stockUnits[ingredient.ingredient.id], ingredient.ingredient.name);
+          stock[ingredient.ingredient.id] -= convertedAmount;
         }
-        
-                 if (ingredientObj) {
-           // Convert missing amount back to the original unit used in recipes
-           const targetUnit = neededUnits[ingredientId];
-           const missingAmount = convertFromBaseUnit(missingBaseAmount, targetUnit);
-          
-          missing.push({
-            ingredient: ingredientObj,
-            amount: Math.ceil(missingAmount * 100) / 100, // Round to 2 decimal places
-            unit: targetUnit
-          });
+        if (stock[ingredient.ingredient.id] <= 0) {
+          neededIngredients[ingredient.ingredient.id] = stock[ingredient.ingredient.id] * -1;
         }
       }
-    });
+    }
+    missing = [];
+    for (const ingredientId in neededIngredients) {
+      missing.push({
+        ingredient: await Ingredient.findById(ingredientId),
+        amount: neededIngredients[ingredientId],
+        unit: stockUnits[ingredientId]
+      });
+    }
     res.json(missing);
   } catch (error) {
     console.error('Error fetching grocery list:', error);
