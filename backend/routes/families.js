@@ -5,6 +5,7 @@ const User = require('../models/User');
 const { authenticateToken } = require('../middleware/auth');
 const { convertToBaseUnit, convertFromBaseUnit, canConvertUnits, getUnitCategory, convertWithDensity } = require('../utils/unitConverter');
 const Ingredient = require('../models/Ingredient');
+const Recipe = require('../models/Recipe');
 
 // Get all families for the authenticated user
 router.get('/user', authenticateToken, async (req, res) => {
@@ -229,14 +230,31 @@ router.post('/:id/recipes', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
-    const { recipeId } = req.body;
+    const { recipeId, name, type, steps, ingredients, isPublic } = req.body;
     const family = await Family.findById(id);
     if (!family) return res.status(404).json({ message: 'Family not found' });
     const isMember = family.members.some(m => m.user.toString() === userId);
     if (!isMember) return res.status(403).json({ message: 'Access denied' });
-    if (!family.recipes.includes(recipeId)) family.recipes.push(recipeId);
+
+    let newRecipeId = recipeId;
+    // If full recipe data is provided, create the recipe
+    if (!recipeId && name && type && Array.isArray(steps) && steps.length > 0 && Array.isArray(ingredients) && ingredients.length > 0) {
+      const recipe = new Recipe({
+        name,
+        type,
+        creatorId: userId,
+        steps,
+        ingredients,
+        isPublic: !!isPublic
+      });
+      await recipe.save();
+      newRecipeId = recipe._id;
+    }
+
+    if (!newRecipeId) return res.status(400).json({ message: 'Missing recipeId or recipe data' });
+    if (!family.recipes.includes(newRecipeId)) family.recipes.push(newRecipeId);
     await family.save();
-    res.json({ message: 'Recipe added to family' });
+    res.json({ message: 'Recipe added to family', recipeId: newRecipeId });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }
