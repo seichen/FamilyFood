@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useFamily } from '../context/FamilyContext';
 import { useAuth } from '../context/AuthContext';
+import RecipeSearchModal from './RecipeSearchModal';
+import CreateRecipeModal from './CreateRecipeModal';
 import './RecipesPage.css';
 
 const RecipesPage = () => {
@@ -9,8 +11,8 @@ const RecipesPage = () => {
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [newRecipeId, setNewRecipeId] = useState('');
-  const [adding, setAdding] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   useEffect(() => {
     if (currentFamily) {
@@ -37,28 +39,8 @@ const RecipesPage = () => {
     }
   };
 
-  const handleAddRecipe = async (e) => {
-    e.preventDefault();
-    if (!newRecipeId) return;
-    setAdding(true);
-    try {
-      const response = await fetch(`/api/families/${currentFamily._id}/recipes`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
-        credentials: 'include',
-        body: JSON.stringify({ recipeId: newRecipeId })
-      });
-      if (!response.ok) throw new Error('Failed to add recipe');
-      setNewRecipeId('');
-      fetchRecipes();
-    } catch (error) {
-      setError('Failed to add recipe');
-    } finally {
-      setAdding(false);
-    }
+  const handleRecipeAdded = () => {
+    fetchRecipes();
   };
 
   if (loading) {
@@ -83,16 +65,21 @@ const RecipesPage = () => {
     <div className="recipes-page">
       <div className="recipes-header">
         <h1>Recipes</h1>
-        <form className="add-recipe-form" onSubmit={handleAddRecipe}>
-          <input
-            type="text"
-            placeholder="Recipe ID to add"
-            value={newRecipeId}
-            onChange={e => setNewRecipeId(e.target.value)}
-            disabled={adding}
-          />
-          <button type="submit" disabled={adding || !newRecipeId}>Add Recipe</button>
-        </form>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button 
+            className="add-recipe-btn"
+            onClick={() => setIsModalOpen(true)}
+          >
+            Add Recipe
+          </button>
+          <button
+            className="add-recipe-btn"
+            style={{ background: 'var(--color-primary-dark)' }}
+            onClick={() => setIsCreateModalOpen(true)}
+          >
+            Create Recipe
+          </button>
+        </div>
       </div>
 
       <div className="recipes-filters">
@@ -151,6 +138,17 @@ const RecipesPage = () => {
           ))
         )}
       </div>
+
+      <RecipeSearchModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onRecipeAdded={handleRecipeAdded}
+      />
+      <CreateRecipeModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onRecipeCreated={handleRecipeAdded}
+      />
     </div>
   );
 };
