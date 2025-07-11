@@ -25,7 +25,6 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
   const { currentFamily } = useFamily();
   const [name, setName] = useState('');
   const [type, setType] = useState('');
-  const [isPublic, setIsPublic] = useState(false);
   const [steps, setSteps] = useState(['']);
   const [ingredients, setIngredients] = useState([
     { ingredient: null, ingredientName: '', ingredientType: 'solid', amount: '', unit: 'g', isNew: false, searchResults: [], loading: false, showCreate: false }
@@ -38,7 +37,6 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
     if (isOpen) {
       setName('');
       setType('');
-      setIsPublic(false);
       setSteps(['']);
       setIngredients([
         { ingredient: null, ingredientName: '', ingredientType: 'solid', amount: '', unit: 'g', isNew: false, searchResults: [], loading: false, showCreate: false }
@@ -142,7 +140,7 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
       const recipePayload = {
         name,
         type,
-        isPublic,
+        isPublic: false,
         steps: steps.filter(s => s.trim()),
         ingredients: updatedIngredients.map(ing => ({
           ingredient: ing.ingredient?._id || ing.ingredient?._id || ing.ingredient, // fallback
@@ -201,10 +199,7 @@ const CreateRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
             </select>
           </label>
           
-          <label className="checkbox-label">
-            <input type="checkbox" checked={isPublic} onChange={e => setIsPublic(e.target.checked)} />
-            Public Recipe
-          </label>
+          {/* Remove the Public Recipe checkbox */}
 
           <div className="section-title">Steps</div>
           {steps.map((step, idx) => (
