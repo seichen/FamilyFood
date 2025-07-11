@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useFamily } from '../context/FamilyContext';
 import { useAuth } from '../context/AuthContext';
+import AddIngredientModal from './AddIngredientModal';
 import './InventoryPage.css';
 
 const InventoryPage = () => {
@@ -9,8 +10,7 @@ const InventoryPage = () => {
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [newIngredient, setNewIngredient] = useState({ ingredient: '', amount: '', unit: '' });
-  const [adding, setAdding] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     if (currentFamily) {
@@ -37,28 +37,8 @@ const InventoryPage = () => {
     }
   };
 
-  const handleAddIngredient = async (e) => {
-    e.preventDefault();
-    if (!newIngredient.ingredient || !newIngredient.amount || !newIngredient.unit) return;
-    setAdding(true);
-    try {
-      const response = await fetch(`/api/families/${currentFamily._id}/ingredients`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
-        credentials: 'include',
-        body: JSON.stringify(newIngredient)
-      });
-      if (!response.ok) throw new Error('Failed to add ingredient');
-      setNewIngredient({ ingredient: '', amount: '', unit: '' });
-      fetchInventory();
-    } catch (error) {
-      setError('Failed to add ingredient');
-    } finally {
-      setAdding(false);
-    }
+  const handleIngredientAdded = () => {
+    fetchInventory();
   };
 
   if (loading) {
@@ -83,30 +63,12 @@ const InventoryPage = () => {
     <div className="inventory-page">
       <div className="inventory-header">
         <h1>Inventory</h1>
-        <form className="add-item-form" onSubmit={handleAddIngredient}>
-          <input
-            type="text"
-            placeholder="Ingredient ID"
-            value={newIngredient.ingredient}
-            onChange={e => setNewIngredient({ ...newIngredient, ingredient: e.target.value })}
-            disabled={adding}
-          />
-          <input
-            type="number"
-            placeholder="Amount"
-            value={newIngredient.amount}
-            onChange={e => setNewIngredient({ ...newIngredient, amount: e.target.value })}
-            disabled={adding}
-          />
-          <input
-            type="text"
-            placeholder="Unit"
-            value={newIngredient.unit}
-            onChange={e => setNewIngredient({ ...newIngredient, unit: e.target.value })}
-            disabled={adding}
-          />
-          <button type="submit" disabled={adding || !newIngredient.ingredient || !newIngredient.amount || !newIngredient.unit}>Add Ingredient</button>
-        </form>
+        <button 
+          className="add-item-btn"
+          onClick={() => setIsModalOpen(true)}
+        >
+          + Add Ingredient
+        </button>
       </div>
 
       <div className="inventory-filters">
@@ -157,6 +119,12 @@ const InventoryPage = () => {
           ))
         )}
       </div>
+
+      <AddIngredientModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onIngredientAdded={handleIngredientAdded}
+      />
     </div>
   );
 };
