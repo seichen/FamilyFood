@@ -203,6 +203,20 @@
   color: var(--color-gray-700);
   font-size: 0.9rem;
   margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.public-badge {
+  background-color: var(--color-primary);
+  color: var(--color-neutral);
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .recipe-ingredients h4 {

@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useFamily } from '../context/FamilyContext';
 import './RecipeSearchModal.css';
 
-const RecipeSearchModal = ({ isOpen, onClose, onRecipeAdded }) => {
+const RecipeSearchModal = ({ isOpen, onClose, onRecipeAdded, title = "Search Recipes" }) => {
   const { token } = useAuth();
   const { currentFamily } = useFamily();
   const [searchTerm, setSearchTerm] = useState('');
@@ -16,18 +16,42 @@ const RecipeSearchModal = ({ isOpen, onClose, onRecipeAdded }) => {
 
   useEffect(() => {
     if (isOpen) {
-      fetchPublicRecipes();
+      fetchRecipes();
     }
   }, [isOpen, currentPage, selectedType]);
 
-  const fetchPublicRecipes = async () => {
+  const fetchRecipes = async () => {
     try {
       setLoading(true);
       setError('');
       
+      // Fetch both public recipes and family recipes
+      const [publicRecipesResponse, familyRecipesResponse] = await Promise.all([
+        fetchPublicRecipes(),
+        fetchFamilyRecipes()
+      ]);
+      
+      // Combine and deduplicate recipes
+      const allRecipes = [...publicRecipesResponse, ...familyRecipesResponse];
+      const uniqueRecipes = allRecipes.filter((recipe, index, self) => 
+        index === self.findIndex(r => r._id === recipe._id)
+      );
+      
+      setRecipes(uniqueRecipes);
+      setTotalPages(1); // Since we're combining results, we'll handle pagination differently
+    } catch (error) {
+      setError('Failed to load recipes');
+      console.error('Error fetching recipes:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchPublicRecipes = async () => {
+    try {
       const params = new URLSearchParams({
         page: currentPage,
-        limit: 12
+        limit: 20
       });
       
       if (selectedType) {
@@ -42,24 +66,53 @@ const RecipeSearchModal = ({ isOpen, onClose, onRecipeAdded }) => {
       if (!response.ok) throw new Error('Failed to fetch public recipes');
       
       const data = await response.json();
-      setRecipes(data.recipes);
-      setTotalPages(data.totalPages);
+      return data.recipes || [];
     } catch (error) {
-      setError('Failed to load public recipes');
       console.error('Error fetching public recipes:', error);
-    } finally {
-      setLoading(false);
+      return [];
+    }
+  };
+
+  const fetchFamilyRecipes = async () => {
+    try {
+      if (!currentFamily) return [];
+
+      const response = await fetch(`/api/families/${currentFamily._id}/recipes`, {
+        credentials: 'include',
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      });
+      
+      if (!response.ok) throw new Error('Failed to fetch family recipes');
+      
+      const familyRecipes = await response.json();
+      
+      // Filter by type if selected
+      if (selectedType) {
+        return familyRecipes.filter(recipe => recipe.type === selectedType);
+      }
+      
+      return familyRecipes;
+    } catch (error) {
+      console.error('Error fetching family recipes:', error);
+      return [];
     }
   };
 
   const handleSearch = (e) => {
     e.preventDefault();
     setCurrentPage(1);
-    fetchPublicRecipes();
+    fetchRecipes();
   };
 
   const handleAddRecipe = async (recipeId) => {
     try {
+      // If onRecipeAdded is provided, use it (for calendar slots)
+      if (onRecipeAdded) {
+        onRecipeAdded(recipeId);
+        return;
+      }
+
+      // Otherwise, add to family (default behavior)
       const response = await fetch(`/api/families/${currentFamily._id}/recipes`, {
         method: 'POST',
         headers: {
@@ -72,7 +125,6 @@ const RecipeSearchModal = ({ isOpen, onClose, onRecipeAdded }) => {
       
       if (!response.ok) throw new Error('Failed to add recipe');
       
-      onRecipeAdded();
       onClose();
     } catch (error) {
       setError('Failed to add recipe to family');
@@ -91,7 +143,7 @@ const RecipeSearchModal = ({ isOpen, onClose, onRecipeAdded }) => {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>Search Public Recipes</h2>
+          <h2>{title}</h2>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
 
@@ -154,6 +206,7 @@ const RecipeSearchModal = ({ isOpen, onClose, onRecipeAdded }) => {
                       
                       <div className="recipe-creator">
                         by {recipe.creatorId?.name || 'Unknown'}
+                        {recipe.isPublic && <span className="public-badge">Public</span>}
                       </div>
                       
                       <div className="recipe-ingredients">
@@ -175,7 +228,7 @@ const RecipeSearchModal = ({ isOpen, onClose, onRecipeAdded }) => {
                           className="add-recipe-btn"
                           onClick={() => handleAddRecipe(recipe._id)}
                         >
-                          Add to Family
+                          {onRecipeAdded ? 'Select Recipe' : 'Add to Family'}
                         </button>
                       </div>
                     </div>

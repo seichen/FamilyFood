@@ -143,6 +143,7 @@ const RecipesPage = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onRecipeAdded={handleRecipeAdded}
+        title="Search Public Recipes"
       />
       <CreateRecipeModal
         isOpen={isCreateModalOpen}

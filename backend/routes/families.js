@@ -327,6 +327,28 @@ router.post('/:id/scheduledRecipes', authenticateToken, async (req, res) => {
   }
 });
 
+// Delete a scheduled recipe from a family
+router.delete('/:id/scheduledRecipes/:recipeId', authenticateToken, async (req, res) => {
+  try {
+    const { id, recipeId } = req.params;
+    const userId = req.user.id;
+    const family = await Family.findById(id);
+    if (!family) return res.status(404).json({ message: 'Family not found' });
+    const isMember = family.members.some(m => m.user.toString() === userId);
+    if (!isMember) return res.status(403).json({ message: 'Access denied' });
+    
+    // Remove the scheduled recipe by filtering out the one with matching recipe ID
+    family.scheduledRecipes = family.scheduledRecipes.filter(
+      sr => sr.recipe.toString() !== recipeId
+    );
+    
+    await family.save();
+    res.json({ message: 'Scheduled recipe removed' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 // Get missing ingredients for scheduled recipes (grocery list)
 router.get('/:id/grocery-list', authenticateToken, async (req, res) => {
   try {
