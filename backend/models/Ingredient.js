@@ -9,9 +9,14 @@ const IngredientSchema = new Schema({
     trim: true,
     lowercase: true
   },
-  type: { // e.g., 'solid', 'liquid', 'spice', 'dairy', 'meat', 'produce', etc.
+  type: {
     type: String,
-    enum: ['solid', 'liquid', 'spice', 'dairy', 'meat', 'produce', 'other'], // Example enum
+    enum: ['solid', 'liquid', 'other'], 
+    /* 
+    solids will use imperialSolid or metricSolid 
+    liquids will use imperialLiquid or metricLiquid 
+    other will just be 'unit' i.e. 1 egg, 1 banana, etc.
+    */
     required: true
   }
 }, {

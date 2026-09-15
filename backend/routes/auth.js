@@ -222,4 +222,28 @@ router.post('/login/email', async (req, res) => {
   }
 });
 
+// Route to verify token and get current user
+router.get('/me', async (req, res) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ message: 'Access token required' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const user = await User.findById(decoded.user.id).select('-password');
+    
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    res.json({ user });
+  } catch (error) {
+    console.error('Token verification error:', error);
+    res.status(403).json({ message: 'Invalid or expired token' });
+  }
+});
+
 module.exports = router;
